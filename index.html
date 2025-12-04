@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Centrífugo - Ivan Korzyniewski</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #22d3ee;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* LOGIN SCREEN */
+        #login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .login-container {
+            background: var(--bg-card);
+            padding: 3rem;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            border: 1px solid var(--border);
+        }
+
+        .login-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .login-title {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .login-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .login-error {
+            color: var(--danger);
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .login-hint {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* MAIN APP */
+        #main-app {
+            display: none;
+        }
+
+        /* HEADER */
+        header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .logo-badge {
+            background: var(--success);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* NAVIGATION TABS */
+        nav {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            overflow-x: auto;
+        }
+
+        .nav-tabs {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-tab {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+        }
+
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 3px 3px 0 0;
+        }
+
+        /* MAIN CONTENT */
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(34, 211, 238, 0.1));
+            border-radius: 24px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* GLOSSARY */
+        .glossary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .glossary-item {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.25rem;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .glossary-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .glossary-term {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .glossary-abbrev {
+            background: var(--bg-hover);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .glossary-def {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .glossary-detail {
+            display: none;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .glossary-item.expanded .glossary-detail {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        /* TOOLTIP */
+        .term {
+            color: var(--secondary);
+            border-bottom: 1px dashed var(--secondary);
+            cursor: help;
+            position: relative;
+        }
+
+        .term:hover .tooltip {
+            display: block;
+        }
+
+        .tooltip {
+            display: none;
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            max-width: 300px;
+            white-space: normal;
+            z-index: 100;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+        }
+
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+            border-top-color: var(--bg-hover);
+        }
+
+        /* DIAGRAM */
+        .diagram {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 2rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            overflow-x: auto;
+            white-space: pre;
+            line-height: 1.4;
+            border: 1px solid var(--border);
+        }
+
+        /* FAQ */
+        .faq-item {
+            background: var(--bg-card);
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .faq-question {
+            padding: 1.25rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .faq-question:hover {
+            background: var(--bg-hover);
+        }
+
+        .faq-icon {
+            font-size: 1.5rem;
+            transition: transform 0.3s;
+            color: var(--primary);
+        }
+
+        .faq-item.open .faq-icon {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .faq-item.open .faq-answer {
+            max-height: 1000px;
+        }
+
+        .faq-answer-content {
+            padding: 0 1.25rem 1.25rem;
+            color: var(--text-secondary);
+        }
+
+        /* TABLES */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--bg-hover);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+        }
+
+        tr:hover {
+            background: var(--bg-hover);
+        }
+
+        /* DATA BOX */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .data-box {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .data-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .data-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+
+        .data-unit {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* PHASE CARDS */
+        .phase-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .phase-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--primary);
+            border: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .phase-number {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .phase-content h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .phase-content p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .phase-status {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* AUTHOR */
+        .author-section {
+            text-align: center;
+            padding: 3rem;
+            background: var(--bg-card);
+            border-radius: 24px;
+            margin-top: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .author-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .author-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .author-date {
+            color: var(--text-secondary);
+        }
+
+        /* INTERACTIVE DIAGRAM */
+        .interactive-diagram {
+            background: var(--bg-dark);
+            border-radius: 16px;
+            padding: 2rem;
+            position: relative;
+            min-height: 400px;
+            border: 1px solid var(--border);
+        }
+
+        .diagram-label {
+            position: absolute;
+            background: var(--bg-card);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid var(--border);
+        }
+
+        .diagram-label:hover {
+            background: var(--primary);
+            transform: scale(1.05);
+        }
+
+        /* SCROLL */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 1.75rem;
+            }
+
+            .nav-tabs {
+                gap: 0;
+            }
+
+            .nav-tab {
+                padding: 1rem;
+                font-size: 0.8rem;
+            }
+
+            .phase-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .phase-number {
+                margin: 0 auto;
+            }
+        }
+
+        /* CODE */
+        code {
+            background: var(--bg-dark);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+            color: var(--secondary);
+        }
+
+        /* HIGHLIGHT */
+        .highlight {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(34, 211, 238, 0.2));
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            margin: 1.5rem 0;
+        }
+
+        .highlight-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* ANIMATION CLASSES */
+        .animate-in {
+            animation: slideIn 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen">
+        <div class="login-container">
+            <div class="login-logo">🔬</div>
+            <h1 class="login-title">Sistema Centrífugo</h1>
+            <p class="login-subtitle">Proyecto de Ivan Korzyniewski</p>
+            <input type="password" id="password-input" class="login-input" placeholder="Ingresa la contraseña" onkeypress="if(event.key==='Enter')checkPassword()">
+            <button class="login-btn" onclick="checkPassword()">Acceder</button>
+            <p class="login-error" id="login-error">Contraseña incorrecta. Intenta de nuevo.</p>
+            <p class="login-hint">💡 Esta documentación está protegida para acceso familiar.</p>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="main-app">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">🔬</div>
+                    <span class="logo-text">Sistema Centrífugo Diferencial</span>
+                    <span class="logo-badge">VALIDADO</span>
+                </div>
+                <span style="color: var(--text-secondary); font-size: 0.9rem;">Ivan Korzyniewski - 2024</span>
+            </div>
+        </header>
+
+        <nav>
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showTab('inicio')">🏠 Inicio</button>
+                <button class="nav-tab" onclick="showTab('concepto')">💡 Concepto</button>
+                <button class="nav-tab" onclick="showTab('glosario')">📖 Glosario</button>
+                <button class="nav-tab" onclick="showTab('funcionamiento')">⚙️ Funcionamiento</button>
+                <button class="nav-tab" onclick="showTab('validacion')">✅ Validación</button>
+                <button class="nav-tab" onclick="showTab('datos')">📊 Datos Técnicos</button>
+                <button class="nav-tab" onclick="showTab('faq')">❓ Preguntas</button>
+            </div>
+        </nav>
+
+        <main>
+            <!-- TAB: INICIO -->
+            <div id="tab-inicio" class="tab-content active">
+                <div class="hero animate-in">
+                    <h1>Sistema Centrífugo de Diferencial de Velocidad Angular</h1>
+                    <p>Un sistema innovador que aprovecha la diferencia de velocidades de rotación entre dos cámaras para generar energía útil.</p>
+                    <div class="status-badge">
+                        <span class="status-dot"></span>
+                        Sistema Físicamente Validado
+                    </div>
+                </div>
+
+                <div class="data-grid animate-in delay-1">
+                    <div class="data-box">
+                        <div class="data-value">200</div>
+                        <div class="data-label">RPM de operación</div>
+                    </div>
+                    <div class="data-box">
+                        <div class="data-value">204<span class="data-unit">kW</span></div>
+                        <div class="data-label">Potencia extraíble</div>
+                    </div>
+                    <div class="data-box">
+                        <div class="data-value">89.4<span class="data-unit">g</span></div>
+                        <div class="data-label">Aceleración máxima</div>
+                    </div>
+                    <div class="data-box">
+                        <div class="data-value">5.72<span class="data-unit">bar</span></div>
+                        <div class="data-label">Presión diferencial</div>
+                    </div>
+                </div>
+
+                <div class="highlight animate-in delay-2">
+                    <div class="highlight-title">🎯 Principio PMGI</div>
+                    <p><strong>Potencia de Mantenimiento de Giro Independiente:</strong> El motor externo SOLO compensa fricción y aire. Las dinámicas internas NO afectan al motor. La energía extraída internamente NO carga al motor.</p>
+                </div>
+
+                <div class="card animate-in delay-3">
+                    <div class="card-title">
+                        <div class="card-icon">🚂</div>
+                        Analogía del Tren
+                    </div>
+                    <p>Imagina un tren moviéndose a velocidad constante:</p>
+                    <ul style="margin: 1rem 0 1rem 1.5rem; color: var(--text-secondary);">
+                        <li><strong>Si alguien corre dentro del tren</strong> → El motor del tren NO gasta más energía</li>
+                        <li><strong>Si el agua se agita en una botella</strong> → El motor del tren NO se entera</li>
+                        <li><strong>Si hay un generador funcionando adentro</strong> → El motor del tren NO se sobrecarga</li>
+                    </ul>
+                    <p>Este sistema funciona exactamente igual: todo ocurre "dentro del tren" (el sistema giratorio), por lo que el motor externo no se ve afectado.</p>
+                </div>
+
+                <div class="author-section animate-in delay-4">
+                    <div class="author-avatar">👨‍🔬</div>
+                    <div class="author-name">Ivan Korzyniewski</div>
+                    <div class="author-date">Diciembre 2024</div>
+                    <p style="margin-top: 1rem; color: var(--text-secondary);">
+                        "No es magia. Es ingeniería aplicando principios físicos de forma no convencional."
+                    </p>
+                </div>
+            </div>
+
+            <!-- TAB: CONCEPTO -->
+            <div id="tab-concepto" class="tab-content">
+                <div class="card">
+                    <div class="card-title">
+                        <div class="card-icon">🎯</div>
+                        El Concepto Central
+                    </div>
+                    <p style="font-size: 1.1rem; margin-bottom: 1.5rem;">El sistema tiene dos partes que funcionan de manera <strong>completamente independiente</strong>:</p>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+                        <div style="background: var(--bg-dark); padding: 1.5rem; border-radius: 12px; border-left: 4px solid var(--primary);">
+                            <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Sistema A: Motor de Rotación</h3>
+                            <p style="color: var(--text-secondary);">El motor externo que mantiene todo girando a 200 RPM. Solo gasta energía en:</p>
+                            <ul style="margin-top: 0.5rem; margin-left: 1rem; color: var(--text-secondary);">
+                                <li>Fricción de los rodamientos principales</li>
+                                <li>Resistencia del aire</li>
+                            </ul>
+                        </div>
+
+                        <div style="background: var(--bg-dark); padding: 1.5rem; border-radius: 12px; border-left: 4px solid var(--secondary);">
+                            <h3 style="color: var(--secondary); margin-bottom: 0.5rem;">Sistema B: Dinámica Interna</h3>
+                            <p style="color: var(--text-secondary);">Todo lo que pasa dentro del sistema giratorio:</p>
+                            <ul style="margin-top: 0.5rem; margin-left: 1rem; color: var(--text-secondary);">
+                                <li>Flujo del aceite entre cámaras</li>
+                                <li>Turbinas generando electricidad</li>
+                                <li>Baterías almacenando energía</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="highlight" style="margin-top: 1.5rem;">
+                        <div class="highlight-title">⚡ Clave del sistema</div>
+                        <p>El Sistema B aprovecha la <strong>diferencia de velocidad angular</strong> entre las dos cámaras para extraer energía. Es como una represa hidroeléctrica, pero en lugar de usar la diferencia de altura, usa la diferencia de rotación.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="card-icon">📐</div>
+                        Diagrama del Sistema
+                    </div>
+                    <div class="diagram">
+                    SISTEMA GIRATORIO (200 RPM)
+    +----------------------------------------------------------+
+    |                                                          |
+    |   +--------------------------------------------------+   |
+    |   |                    CS (ω)                        |   |
+    |   |   Fluido a alta presión (5.72 bar)               |   |
+    |   |   Gira con el sistema a 200 RPM                  |   |
+    |   +------------------------+-------------------------+   |
+    |                            |                             |
+    |                            v  Toberas                    |
+    |   +------------------------+-------------------------+   |
+    |   |                    CI (ω≈0)                      |   |
+    |   |   Fluido a baja presión (~0 bar)                 |   |
+    |   |   Sobre rodamientos, prácticamente quieta        |   |
+    |   +--------------------------------------------------+   |
+    |                                                          |
+    |   [ TURBINAS ]  [ GENERADORES ]  [ BATERÍAS ]            |
+    |        |              |               |                  |
+    |        +-------+------+-------+-------+                  |
+    |                |              |                          |
+    |           TODO INTERNO - TORQUES SE CANCELAN             |
+    |                                                          |
+    +----------------------------------------------------------+
+                            |
+                            | Solo fricción + aire (~5-20 kW)
+                            v
+                    [ MOTOR EXTERNO ]
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="card-icon">⚖️</div>
+                        Por qué funciona (3ra Ley de Newton)
+                    </div>
+                    <p>La clave está en la <strong>Tercera Ley de Newton</strong>: Toda acción tiene una reacción igual y opuesta.</p>
+
+                    <div class="diagram" style="margin-top: 1rem;">
+DENTRO DEL SISTEMA ROTATORIO:
+
+  Torque de turbina sobre fluido:     +τ (hacia un lado)
+  Torque de reacción sobre estator:   -τ (hacia el otro lado)
+  ────────────────────────────────────────────────────────
+  SUMA NETA:                           0
+
+  → No hay torque externo resultante
+  → El motor no necesita compensar nada interno
+  → Las 200 RPM se mantienen automáticamente
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: GLOSARIO -->
+            <div id="tab-glosario" class="tab-content">
+                <div class="card">
+                    <div class="card-title">
+                        <div class="card-icon">📖</div>
+                        Glosario Interactivo
+                    </div>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Haz clic en cualquier término para ver más detalles.</p>
+                </div>
+
+                <div class="glossary-grid">
+                    <div class="glossary-item" onclick="toggleGlossary(this)">
+                        <div class="glossary-term">
+                            <span class="glossary-abbrev">CS</span>
+                            Cámara Superior
+                        </div>
+                        <div class="glossary-def">Espacio donde el fluido gira a máxima velocidad (ω = 200 RPM)</div>
+                        <div class="glossary-detail">
+                            <p><strong>Función:</strong> La CS es donde el aceite adquiere toda su energía rotacional. Las paredes de la CS arrastran al fluido y lo hacen girar con el sistema.</p>
+                            <p style="margin-top: 0.5rem;"><strong>Presión en CS:</strong> 5.72 bar (572 kPa) en el radio externo</p>
+                            <p style="margin-top: 0.5rem;"><strong>Velocidad:</strong> El aceite viaja a 151 km/h en el borde exterior</p>
+                        </div>
+                    </div>
+
+                    <div class="glossary-item" onclick="toggleGlossary(this)">
+                        <div class="glossary-term">
+                            <span class="glossary-abbrev">CI</span>
+                            Cámara Inferior
+                        </div>
+                        <div class="glossary-def">Espacio donde el fluido está casi quieto (ω ≈ 0)</div>
+                        <div class="glossary-detail">
+                            <p><strong>Función:</strong> La CI está montada sobre rodamientos y puede girar libre. Toberas inversas la mantienen prácticamente quieta.</p>
+                            <p style="margin-top: 0.5rem;"><strong>Inclinación:</strong> 7° hacia el centro para que el aceite fluya por gravedad</p>
+                            <p style="margin-top: 0.5rem;"><strong>Clave:</strong> Al estar quieta, no hay fuerza centrífuga → el aceite fluye hacia el centro</p>
+                        </div>
+                    </div>
+
+                    <div class="glossary-item" onclick="toggleGlossary(this)">
+                        <div class="glossary-term">
+                            <span class="glossary-abbrev">PA</span>
+                            Pared de Análisis
+                        </div>
+                        <div class="glossary-def">La pared externa del sistema, ubicada a 2 metros del eje</div>
+                        <div class="glossary-detail">
+                            <p><strong>Radio:</strong> r = 2.0 metros</p>
+                            <p style="margin-top: 0.5rem;"><strong>Importancia:</strong> Es donde la presión centrífuga es máxima y donde ocurre la transición del fluido de CS a CI.</p>
+                            <p style="margin-top: 0.5rem;"><strong>Presión en PA:</strong> 5.72 bar = 89.4 veces la gravedad</p>
+                        </div>
+                    </div>
+
+                    <div class="glossary-item" onclick="toggleGlossary(this)">
+                        <div class="glossary-term">
+                            <span class="glossary-abbrev">PMGI</span>
+                            Potencia de Mantenimiento de Giro Independiente
+                        </div>
+                        <div class="glossary-def">Principio que indica que el motor solo compensa fricción externa</div>
+                        <div class="glossary-detail">
+                            <p><strong>Concepto clave:</strong> El motor externo NUNCA ve lo que pasa adentro del sistema. Es como el motor de un tren: no importa qué hagan los pasajeros adentro.</p>
+                            <p style="margin-top: 0.5rem;"><strong>Implicación:</strong> Puedes extraer 200+ kW de las turbinas internas sin que el motor tenga que compensar esa potencia.</p>
+                        </div>
+                    </div>
+
+                    <div class="glossary-item" onclick="toggleGlossary(this)">
+                        <div class="glossary-term">
+                            <span class="glossary-abbrev">ω</span>
+                            Omega (Velocidad Angular)
+                        </div>
+                        <div class="glossary-def">Velocidad de rotación del sistema, medida en rad/s o RPM</div>
+                        <div class="glossary-detail">
+                            <p><strong>Valor de operación:</strong> 200 RPM = 20.94 rad/s</p>
+                            <p style="margin-top: 0.5rem;"><strong>Fórmula:</strong> ω = 2π × RPM / 60</p>
+                            <p style="margin-top: 0.5rem;"><strong>Importancia:</strong> La potencia escala con ω³ (al cubo), por eso más RPM = muchísima más potencia</p>
+                        </div>
+                    </div>
+
+                    <div class="glossary-item" onclick="toggleGlossary(this)">
+                        <div class="glossary-term">
+                            <span class="glossary-abbrev">TI</span>
+                            Techo Intermedio
+                        </div>
+                        <div class="glossary-def">Separador horizontal entre la CI y la CS</div>
+                        <div class="glossary-detail">
+                            <p><strong>Altura:</strong> 25 cm desde el suelo</p>
+                            <p style="margin-top: 0.5rem;"><strong>Función:</strong> Divide el espacio en las dos cámaras (CI abajo, CS arriba)</p>
+                            <p style="margin-top: 0.5rem;"><strong>Apertura:</strong> Tiene una abertura de 10cm cerca de PA para permitir el paso del fluido</p>
+                        </div>
+                    </div>
+
+                    <div class="glossary-item" onclick="toggleGlossary(this)">
+                        <div class="glossary-term">
+                            <span class="glossary-abbrev">TS</span>
+                            Techo Superior
+                        </div>
+                        <div class="glossary-def">Tapa superior del recipiente giratorio</div>
+                        <div class="glossary-detail">
+                            <p><strong>Altura:</strong> 50 cm desde el suelo</p>
+                            <p style="margin-top: 0.5rem;"><strong>Función:</strong> Cierra el sistema y contiene el fluido bajo presión</p>
+                        </div>
+                    </div>
+
+                    <div class="glossary-item" onclick="toggleGlossary(this)">
+                        <div class="glossary-term">
+                            <span class="glossary-abbrev">S</span>
+                            Suelo
+                        </div>
+                        <div class="glossary-def">Base inferior del recipiente giratorio</div>
+                        <div class="glossary-detail">
+                            <p><strong>Altura:</strong> Nivel de referencia (0 cm)</p>
+                            <p style="margin-top: 0.5rem;"><strong>Función:</strong> Soporta todo el sistema y contiene la CI</p>
+                        </div>
+                    </div>
+
+                    <div class="glossary-item" onclick="toggleGlossary(this)">
+                        <div class="glossary-term">
+                            <span class="glossary-abbrev">AI</span>
+                            Aceite Inicial
+                        </div>
+                        <div class="glossary-def">El fluido de trabajo que circula en el sistema</div>
+                        <div class="glossary-detail">
+                            <p><strong>Tipo:</strong> Aceite hidráulico</p>
+                            <p style="margin-top: 0.5rem;"><strong>Densidad:</strong> 870 kg/m³</p>
+                            <p style="margin-top: 0.5rem;"><strong>Volumen total:</strong> ~2.0 m³ en todo el sistema</p>
+                            <p style="margin-top: 0.5rem;"><strong>Por qué aceite:</strong> Mejor lubricación, alta densidad, baja evaporación</p>
+                        </div>
+                    </div>
+
+                    <div class="glossary-item" onclick="toggleGlossary(this)">
+                        <div class="glossary-term">
+                            Fuerza Centrífuga
+                        </div>
+                        <div class="glossary-def">Fuerza aparente que empuja hacia afuera cuando algo gira</div>
+                        <div class="glossary-detail">
+                            <p><strong>Fórmula:</strong> F = m × ω² × r</p>
+                            <p style="margin-top: 0.5rem;"><strong>En el sistema:</strong> A 200 RPM y r=2m, la fuerza centrífuga equivale a 89.4 veces la gravedad (89.4g)</p>
+                            <p style="margin-top: 0.5rem;"><strong>Efecto:</strong> El aceite es empujado hacia la pared externa (PA) con una fuerza enorme</p>
+                        </div>
+                    </div>
+
+                    <div class="glossary-item" onclick="toggleGlossary(this)">
+                        <div class="glossary-term">
+                            Toberas Inversas
+                        </div>
+                        <div class="glossary-def">Dispositivos que redirigen el flujo para frenar la CI</div>
+                        <div class="glossary-detail">
+                            <p><strong>Función:</strong> Cuando el aceite entra a CI, las toberas lo redirigen en sentido contrario al giro, frenando cualquier tendencia de CI a rotar.</p>
+                            <p style="margin-top: 0.5rem;"><strong>Principio:</strong> 3ra Ley de Newton - el chorro empuja las toberas hacia atrás, manteniendo CI quieta</p>
+                            <p style="margin-top: 0.5rem;"><strong>Torque:</strong> Generan ~19,000 N·m de torque de frenado</p>
+                        </div>
+                    </div>
+
+                    <div class="glossary-item" onclick="toggleGlossary(this)">
+                        <div class="glossary-term">
+                            Efecto Venturi
+                        </div>
+                        <div class="glossary-def">Principio que crea succión cuando un fluido pasa por una constricción</div>
+                        <div class="glossary-detail">
+                            <p><strong>Uso en el sistema:</strong> En la salida de CI hacia CS, el flujo rápido de CS crea una zona de baja presión que "succiona" el aceite de CI.</p>
+                            <p style="margin-top: 0.5rem;"><strong>Analogía:</strong> Como cuando soplas sobre una pajita metida en un vaso y el líquido sube</p>
+                        </div>
+                    </div>
+
+                    <div class="glossary-item" onclick="toggleGlossary(this)">
+                        <div class="glossary-term">
+                            Baffles Radiales
+                        </div>
+                        <div class="glossary-def">Deflectores dentro de CI que evitan que el aceite gire</div>
+                        <div class="glossary-detail">
+                            <p><strong>Orientación:</strong> Del borde hacia el centro (radial)</p>
+                            <p style="margin-top: 0.5rem;"><strong>Cantidad:</strong> 4-8 deflectores distribuidos</p>
+                            <p style="margin-top: 0.5rem;"><strong>Función:</strong> Bloquean el movimiento circular del aceite pero permiten el flujo hacia el centro</p>
+                        </div>
+                    </div>
+
+                    <div class="glossary-item" onclick="toggleGlossary(this)">
+                        <div class="glossary-term">
+                            Slip Rings
+                        </div>
+                        <div class="glossary-def">Contactos eléctricos rotativos para pasar energía</div>
+                        <div class="glossary-detail">
+                            <p><strong>Función:</strong> Permiten sacar la electricidad generada dentro del sistema giratorio hacia el exterior</p>
+                            <p style="margin-top: 0.5rem;"><strong>Tecnología:</strong> Componente industrial estándar, usado en turbinas eólicas y máquinas CNC</p>
+                        </div>
+                    </div>
+
+                    <div class="glossary-item" onclick="toggleGlossary(this)">
+                        <div class="glossary-term">
+                            Turbina Pelton
+                        </div>
+                        <div class="glossary-def">Tipo de turbina hidráulica ideal para alta presión</div>
+                        <div class="glossary-detail">
+                            <p><strong>Inventada:</strong> 1880 por Lester Pelton</p>
+                            <p style="margin-top: 0.5rem;"><strong>Uso en el sistema:</strong> 4 turbinas de ~51 kW cada una</p>
+                            <p style="margin-top: 0.5rem;"><strong>Eficiencia típica:</strong> 80-90%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: FUNCIONAMIENTO -->
+            <div id="tab-funcionamiento" class="tab-content">
+                <div class="card">
+                    <div class="card-title">
+                        <div class="card-icon">🔄</div>
+                        El Ciclo Completo del Fluido
+                    </div>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Una gota de aceite completa un ciclo en solo <strong>0.42 segundos</strong> (142 ciclos por minuto)</p>
+                </div>
+
+                <div class="phase-grid">
+                    <div class="phase-card animate-in delay-1">
+                        <div class="phase-number">1</div>
+                        <div class="phase-content">
+                            <h3>Entrada a CS (cerca del eje)</h3>
+                            <p>El aceite entra a la Cámara Superior cerca del centro. Las paredes rotantes lo "enganchan" y lo hacen girar.</p>
+                        </div>
+                        <div class="phase-status">✓ Factible</div>
+                    </div>
+
+                    <div class="phase-card animate-in delay-2">
+                        <div class="phase-number">2</div>
+                        <div class="phase-content">
+                            <h3>Aceleración Centrífuga</h3>
+                            <p>La fuerza centrífuga (89.4g) empuja el aceite hacia afuera. Viaja de r=1m a r=2m, alcanzando 151 km/h y 5.72 bar de presión.</p>
+                        </div>
+                        <div class="phase-status">✓ Factible</div>
+                    </div>
+
+                    <div class="phase-card animate-in delay-3">
+                        <div class="phase-number">3</div>
+                        <div class="phase-content">
+                            <h3>Descarga a CI (por toberas)</h3>
+                            <p>El aceite a alta presión sale disparado hacia CI a través de toberas. Velocidad del chorro: 52 m/s. Aquí es donde las turbinas extraen energía.</p>
+                        </div>
+                        <div class="phase-status">✓ Factible</div>
+                    </div>
+
+                    <div class="phase-card animate-in delay-4">
+                        <div class="phase-number">4</div>
+                        <div class="phase-content">
+                            <h3>Frenado en CI</h3>
+                            <p>Las toberas inversas frenan la componente rotacional del chorro. La CI permanece casi quieta (ω ≈ 0). Es un sistema auto-sustentado.</p>
+                        </div>
+                        <div class="phase-status">✓ Factible</div>
+                    </div>
+
+                    <div class="phase-card animate-in delay-1">
+                        <div class="phase-number">5</div>
+                        <div class="phase-content">
+                            <h3>Tránsito por Gravedad</h3>
+                            <p>Como CI está quieta (sin centrífuga), la GRAVEDAD domina. CI tiene 7° de inclinación, así que el aceite fluye naturalmente hacia el centro.</p>
+                        </div>
+                        <div class="phase-status">✓ Factible</div>
+                    </div>
+
+                    <div class="phase-card animate-in delay-2">
+                        <div class="phase-number">6</div>
+                        <div class="phase-content">
+                            <h3>Succión de Retorno</h3>
+                            <p>En el centro, el vórtice de CS crea una zona de baja presión que succiona el aceite de CI. Efecto Venturi amplifica la succión.</p>
+                        </div>
+                        <div class="phase-status">✓ Factible</div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 2rem;">
+                    <div class="card-title">
+                        <div class="card-icon">⏱️</div>
+                        Tiempos del Ciclo
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fase</th>
+                                    <th>Duración</th>
+                                    <th>% del Ciclo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>En CS (enganche + aceleración)</td>
+                                    <td>0.12 segundos</td>
+                                    <td>28.5%</td>
+                                </tr>
+                                <tr>
+                                    <td>En CI (tránsito + retorno)</td>
+                                    <td>0.30 segundos</td>
+                                    <td>71.5%</td>
+                                </tr>
+                                <tr style="background: var(--bg-hover);">
+                                    <td><strong>CICLO COMPLETO</strong></td>
+                                    <td><strong>0.42 segundos</strong></td>
+                                    <td><strong>100%</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="card-icon">📊</div>
+                        Diagrama del Ciclo
+                    </div>
+                    <div class="diagram">
+                         CS (ω = 200 RPM)
+                    ┌─────────────────────────┐
+                    │                         │
+        ┌──────────►│  Fluido gana ω y L      │◄──────────┐
+        │           │  por contacto paredes   │           │
+        │           │                         │           │
+        │           └──────────┬──────────────┘           │
+        │                      │                          │
+        │            Centrífuga empuja a PA               │
+        │            (F = mω²r = 877m m/s²)               │
+        │                      │                          │
+        │                      ▼                          │
+        │           ┌─────────────────────────┐           │
+        │           │                         │           │
+        │           │   PA: P = 5.72 bar      │           │
+        │           │   v = 151 km/h          │           │
+        │           │                         │           │
+        │           └──────────┬──────────────┘           │
+        │                      │                          │
+        │            Tobera descarga a CI                 │
+        │            (ΔP = 5.72 bar → v = 52 m/s)         │
+        │                      │                          │
+        │                      ▼                          │
+        │           ┌─────────────────────────┐           │
+        │           │                         │           │
+        │           │   CI (ω ≈ 0)            │           │
+        │           │   Toberas frenan fluido │           │
+        │           │   y mantienen CI quieta │           │
+        │           │                         │           │
+        │           └──────────┬──────────────┘           │
+        │                      │                          │
+        │            Gravedad lleva al centro             │
+        │            (a = g·sin(7°) = 1.2 m/s²)           │
+        │                      │                          │
+        │                      ▼                          │
+        │           ┌─────────────────────────┐           │
+        │           │                         │           │
+        └───────────│  Centro: Succión a CS   │───────────┘
+                    │  Vórtice → P_eje ≈ 0    │
+                    │                         │
+                    └─────────────────────────┘
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: VALIDACION -->
+            <div id="tab-validacion" class="tab-content">
+                <div class="hero" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(34, 211, 238, 0.1));">
+                    <h1 style="background: linear-gradient(135deg, var(--success), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Sistema Físicamente Validado</h1>
+                    <p>6 agentes especializados analizaron cada fase del ciclo. Resultado: 100% factible.</p>
+                    <div class="status-badge">
+                        <span class="status-dot"></span>
+                        6/6 Fases Validadas
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="card-icon">✅</div>
+                        Resultados por Fase
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fase</th>
+                                    <th>Pregunta</th>
+                                    <th>Ley Física</th>
+                                    <th>Resultado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1. Campo Centrífugo</td>
+                                    <td>¿Existen presiones en CS?</td>
+                                    <td>Newton + Pascal</td>
+                                    <td><span style="color: var(--success);">✓ SÍ</span></td>
+                                </tr>
+                                <tr>
+                                    <td>2. Flujo CS→CI</td>
+                                    <td>¿El fluido puede salir?</td>
+                                    <td>Bernoulli + Torricelli</td>
+                                    <td><span style="color: var(--success);">✓ SÍ</span></td>
+                                </tr>
+                                <tr>
+                                    <td>3. Dinámica en CI</td>
+                                    <td>¿El fluido llega al centro?</td>
+                                    <td>Gravedad + Manning</td>
+                                    <td><span style="color: var(--success);">✓ SÍ</span></td>
+                                </tr>
+                                <tr>
+                                    <td>4. Retorno CI→CS</td>
+                                    <td>¿El fluido puede volver?</td>
+                                    <td>Bernoulli + Venturi</td>
+                                    <td><span style="color: var(--success);">✓ SÍ</span></td>
+                                </tr>
+                                <tr>
+                                    <td>5. Estabilidad CI</td>
+                                    <td>¿CI se mantiene quieta?</td>
+                                    <td>Newton 3ra Ley</td>
+                                    <td><span style="color: var(--success);">✓ SÍ</span></td>
+                                </tr>
+                                <tr>
+                                    <td>6. Cierre del Ciclo</td>
+                                    <td>¿El ciclo es coherente?</td>
+                                    <td>Conservación</td>
+                                    <td><span style="color: var(--success);">✓ SÍ</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="card-icon">⚖️</div>
+                        Leyes Físicas Verificadas
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ley</th>
+                                    <th>Aplicación</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2da Ley de Newton</td>
+                                    <td>F = ma, presión centrífuga</td>
+                                    <td><span style="color: var(--success);">✓ OK</span></td>
+                                </tr>
+                                <tr>
+                                    <td>3ra Ley de Newton</td>
+                                    <td>Torques internos se cancelan</td>
+                                    <td><span style="color: var(--success);">✓ OK</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Conservación de masa</td>
+                                    <td>Flujo continuo cerrado</td>
+                                    <td><span style="color: var(--success);">✓ OK</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Conservación de momento angular</td>
+                                    <td>Redistribución interna</td>
+                                    <td><span style="color: var(--success);">✓ OK</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Ecuación de Bernoulli</td>
+                                    <td>Flujo por presión diferencial</td>
+                                    <td><span style="color: var(--success);">✓ OK</span></td>
+                                </tr>
+                                <tr>
+                                    <td>1ra Ley de Termodinámica</td>
+                                    <td>Energía se conserva</td>
+                                    <td><span style="color: var(--success);">✓ OK</span></td>
+                                </tr>
+                                <tr>
+                                    <td>2da Ley de Termodinámica</td>
+                                    <td>Entropía aumenta</td>
+                                    <td><span style="color: var(--success);">✓ OK</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="highlight" style="margin-top: 1.5rem; background: rgba(16, 185, 129, 0.1);">
+                        <div class="highlight-title" style="color: var(--success);">✅ NINGUNA LEY VIOLADA</div>
+                        <p>Todas las leyes físicas fundamentales se cumplen. El sistema es termodinámicamente consistente.</p>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+                    <div class="card" style="border-left: 4px solid var(--danger);">
+                        <h3 style="color: var(--danger);">❌ NO ES</h3>
+                        <ul style="margin-top: 1rem; margin-left: 1.25rem; color: var(--text-secondary);">
+                            <li>Motor perpetuo (requiere rotación mantenida)</li>
+                            <li>Violación de termodinámica</li>
+                            <li>Energía de la nada</li>
+                            <li>Física especulativa</li>
+                        </ul>
+                    </div>
+
+                    <div class="card" style="border-left: 4px solid var(--success);">
+                        <h3 style="color: var(--success);">✅ SÍ ES</h3>
+                        <ul style="margin-top: 1rem; margin-left: 1.25rem; color: var(--text-secondary);">
+                            <li>Físicamente válido</li>
+                            <li>Implementable con tecnología actual</li>
+                            <li>Escalable (potencia ∝ ω³)</li>
+                            <li>Ingeniería innovadora</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: DATOS -->
+            <div id="tab-datos" class="tab-content">
+                <div class="card">
+                    <div class="card-title">
+                        <div class="card-icon">📐</div>
+                        Dimensiones del Sistema
+                    </div>
+                    <div class="data-grid">
+                        <div class="data-box">
+                            <div class="data-value">1.0<span class="data-unit">m</span></div>
+                            <div class="data-label">Radio interno</div>
+                        </div>
+                        <div class="data-box">
+                            <div class="data-value">2.0<span class="data-unit">m</span></div>
+                            <div class="data-label">Radio externo (PA)</div>
+                        </div>
+                        <div class="data-box">
+                            <div class="data-value">50<span class="data-unit">cm</span></div>
+                            <div class="data-label">Altura total</div>
+                        </div>
+                        <div class="data-box">
+                            <div class="data-value">25<span class="data-unit">cm</span></div>
+                            <div class="data-label">Altura CS / CI</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="card-icon">📊</div>
+                        Parámetros @ 200 RPM
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Parámetro</th>
+                                    <th>Valor</th>
+                                    <th>Unidad</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Velocidad angular (ω)</td>
+                                    <td>20.94</td>
+                                    <td>rad/s</td>
+                                </tr>
+                                <tr>
+                                    <td>Presión en PA (r=2m)</td>
+                                    <td>572</td>
+                                    <td>kPa (5.72 bar)</td>
+                                </tr>
+                                <tr>
+                                    <td>Aceleración centrífuga en PA</td>
+                                    <td>877</td>
+                                    <td>m/s² (89.4 g)</td>
+                                </tr>
+                                <tr>
+                                    <td>Velocidad tangencial en PA</td>
+                                    <td>41.9</td>
+                                    <td>m/s (151 km/h)</td>
+                                </tr>
+                                <tr>
+                                    <td>Caudal teórico</td>
+                                    <td>2,470</td>
+                                    <td>L/s</td>
+                                </tr>
+                                <tr>
+                                    <td>Caudal de equilibrio</td>
+                                    <td>1,200</td>
+                                    <td>L/s</td>
+                                </tr>
+                                <tr>
+                                    <td>Potencia hidráulica</td>
+                                    <td>686</td>
+                                    <td>kW</td>
+                                </tr>
+                                <tr>
+                                    <td>Potencia extraíble (teórica)</td>
+                                    <td>204</td>
+                                    <td>kW</td>
+                                </tr>
+                                <tr>
+                                    <td>Potencia por turbina (×4)</td>
+                                    <td>51</td>
+                                    <td>kW</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="card-icon">⚡</div>
+                        Potencia según Escenario
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Escenario</th>
+                                    <th>Factor</th>
+                                    <th>Potencia</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Teórico ideal</td>
+                                    <td>1.0</td>
+                                    <td>204 kW</td>
+                                </tr>
+                                <tr>
+                                    <td>Conservador</td>
+                                    <td>0.7</td>
+                                    <td>143 kW</td>
+                                </tr>
+                                <tr>
+                                    <td>Pesimista</td>
+                                    <td>0.5</td>
+                                    <td>102 kW</td>
+                                </tr>
+                                <tr>
+                                    <td>Muy pesimista</td>
+                                    <td>0.3</td>
+                                    <td>61 kW</td>
+                                </tr>
+                                <tr>
+                                    <td>Extremadamente pesimista</td>
+                                    <td>0.15</td>
+                                    <td>30 kW</td>
+                                </tr>
+                                <tr style="background: var(--bg-hover);">
+                                    <td><strong>Mínimo para validación</strong></td>
+                                    <td>0.005</td>
+                                    <td><strong>1 kW</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="highlight" style="margin-top: 1rem;">
+                        <p><strong>Incluso 1 kW valida el concepto.</strong> La diferencia entre 0 y 1 kW es infinita. La diferencia entre 1 kW y 100 kW es solo optimización.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="card-icon">🔧</div>
+                        Componentes Requeridos
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Componente</th>
+                                    <th>Disponibilidad</th>
+                                    <th>Madurez</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Rodamientos industriales</td>
+                                    <td>Comercial</td>
+                                    <td>100+ años</td>
+                                </tr>
+                                <tr>
+                                    <td>Toberas de reacción</td>
+                                    <td>Comercial</td>
+                                    <td>Turbinas Pelton 1880</td>
+                                </tr>
+                                <tr>
+                                    <td>Turbinas hidráulicas</td>
+                                    <td>Comercial</td>
+                                    <td>Tecnología madura</td>
+                                </tr>
+                                <tr>
+                                    <td>Generadores</td>
+                                    <td>Comercial</td>
+                                    <td>Estándar</td>
+                                </tr>
+                                <tr>
+                                    <td>Baterías</td>
+                                    <td>Comercial</td>
+                                    <td>Tecnología madura</td>
+                                </tr>
+                                <tr>
+                                    <td>Slip rings</td>
+                                    <td>Comercial</td>
+                                    <td>Estándar industrial</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="highlight" style="margin-top: 1rem; background: rgba(16, 185, 129, 0.1);">
+                        <div class="highlight-title" style="color: var(--success);">✅ TODOS LOS COMPONENTES EXISTEN</div>
+                        <p>No se requiere ninguna tecnología nueva. Todo está disponible comercialmente.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="card-icon">🧪</div>
+                        Prototipo a Escala 1:4
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Parámetro</th>
+                                    <th>Escala completa</th>
+                                    <th>Prototipo 1:4</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Radio externo</td>
+                                    <td>2.0 m</td>
+                                    <td>0.5 m</td>
+                                </tr>
+                                <tr>
+                                    <td>RPM</td>
+                                    <td>200</td>
+                                    <td>200</td>
+                                </tr>
+                                <tr>
+                                    <td>Potencia teórica</td>
+                                    <td>204 kW</td>
+                                    <td>~3.2 kW</td>
+                                </tr>
+                                <tr>
+                                    <td>Potencia esperada (pesimista)</td>
+                                    <td>30 kW</td>
+                                    <td>~0.5 kW</td>
+                                </tr>
+                                <tr style="background: var(--bg-hover);">
+                                    <td><strong>Objetivo mínimo</strong></td>
+                                    <td>1 kW</td>
+                                    <td><strong>50 W</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p style="margin-top: 1rem; color: var(--text-secondary);">Con 50 W en un prototipo, el concepto queda validado experimentalmente.</p>
+                </div>
+            </div>
+
+            <!-- TAB: FAQ -->
+            <div id="tab-faq" class="tab-content">
+                <div class="card">
+                    <div class="card-title">
+                        <div class="card-icon">❓</div>
+                        Preguntas Frecuentes
+                    </div>
+                    <p style="color: var(--text-secondary);">Haz clic en cada pregunta para ver la respuesta.</p>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>¿Esto es un motor perpetuo?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p><strong>No.</strong> El sistema requiere que un motor externo mantenga la rotación. No genera energía de la nada.</p>
+                            <p style="margin-top: 0.75rem;">Lo que sí hace es <strong>extraer energía del diferencial de velocidad angular</strong> entre las dos cámaras. Es como una represa hidroeléctrica: necesitas que la lluvia llene el embalse (motor mantiene rotación), pero la energía extraída viene de la diferencia de altura (diferencia de velocidad angular).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>¿Por qué el motor no se sobrecarga cuando las turbinas generan electricidad?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>Por la <strong>3ra Ley de Newton</strong>: acción y reacción.</p>
+                            <p style="margin-top: 0.75rem;">Cuando la turbina extrae energía del fluido, ejerce un torque sobre él. Pero la turbina está montada en la estructura giratoria, así que también ejerce un torque igual y opuesto sobre esa estructura.</p>
+                            <p style="margin-top: 0.75rem;"><strong>Resultado:</strong> +τ y -τ se cancelan. El motor solo ve el sistema como una masa girando sin resistencia adicional.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>¿De dónde viene la energía que se extrae?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>La energía viene del <strong>diferencial de velocidad angular</strong> entre CS (girando a ω) y CI (casi quieta).</p>
+                            <p style="margin-top: 0.75rem;">Cuando el aceite pasa de CS (alta velocidad) a CI (baja velocidad), pierde momento angular. Esa pérdida de momento angular = energía cinética rotacional liberada.</p>
+                            <p style="margin-top: 0.75rem;">Es similar a cómo una represa extrae energía de la diferencia de altura. Aquí extraemos de la diferencia de rotación.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>¿Por qué la CI puede mantenerse casi quieta (ω ≈ 0)?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>La CI se mantiene quieta gracias a las <strong>toberas tangenciales inversas</strong>.</p>
+                            <p style="margin-top: 0.75rem;">Cuando el chorro de aceite entra a CI, las toberas lo redirigen en sentido contrario al giro. Por 3ra Ley de Newton, esto empuja la CI en sentido opuesto, frenándola.</p>
+                            <p style="margin-top: 0.75rem;"><strong>Lo mejor:</strong> el sistema es auto-sustentado. La energía para frenar viene del propio chorro que debe ser frenado de todos modos.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>¿Por qué el aceite fluye hacia el centro en la CI si todo está girando?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>Porque la <strong>CI está casi quieta</strong> (ω ≈ 0), así que <strong>no hay fuerza centrífuga</strong> actuando sobre el aceite en CI.</p>
+                            <p style="margin-top: 0.75rem;">La única fuerza que actúa es la <strong>gravedad</strong>. Como CI tiene una inclinación de 7° hacia el centro, el aceite naturalmente fluye hacia allí, como agua bajando por una rampa.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>¿Cómo vuelve el aceite de CI a CS?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>Por <strong>succión</strong>. En el centro de CS hay un vórtice que crea una zona de muy baja presión (casi vacío).</p>
+                            <p style="margin-top: 0.75rem;">El aceite en CI está a presión atmosférica, así que es "succionado" hacia la zona de baja presión en CS. Además, el efecto Venturi amplifica esta succión.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>¿Por qué 200 RPM? ¿Puede funcionar más lento?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>200 RPM es el punto de diseño elegido, pero el sistema funciona a otras velocidades.</p>
+                            <p style="margin-top: 0.75rem;"><strong>Importante:</strong> La potencia escala con ω³ (al cubo). Esto significa:</p>
+                            <ul style="margin: 0.75rem 0 0 1.25rem;">
+                                <li>A 100 RPM → 1/8 de la potencia (~25 kW)</li>
+                                <li>A 200 RPM → potencia nominal (204 kW)</li>
+                                <li>A 300 RPM → ~6.75× más potencia (~1,375 kW)</li>
+                            </ul>
+                            <p style="margin-top: 0.75rem;">Más RPM = mucha más potencia, pero también más estrés estructural.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>¿Qué pasa con el calor generado?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>El frenado del aceite en CI genera calor (unas 446 kW a plena capacidad).</p>
+                            <p style="margin-top: 0.75rem;">Esto requiere un <strong>sistema de refrigeración</strong>: intercambiadores de calor y radiadores para mantener el aceite a temperatura adecuada.</p>
+                            <p style="margin-top: 0.75rem;">Es un requerimiento de ingeniería, no un problema físico. Todas las máquinas generan calor y necesitan refrigeración.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>¿Por qué usar aceite y no agua?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>El aceite tiene varias ventajas:</p>
+                            <ul style="margin: 0.75rem 0 0 1.25rem;">
+                                <li><strong>Mayor densidad</strong> (870 kg/m³ vs 1000 kg/m³) - similar pero importante</li>
+                                <li><strong>Mejor lubricación</strong> - protege los rodamientos y turbinas</li>
+                                <li><strong>No se evapora fácilmente</strong> - importante a altas temperaturas</li>
+                                <li><strong>No corrosivo</strong> - protege las piezas metálicas</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>¿Se puede construir un prototipo casero?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>Sí, pero con precauciones. Un prototipo a escala 1:4 (radio de 0.5m) a 200 RPM podría generar ~50W.</p>
+                            <p style="margin-top: 0.75rem;"><strong>Consideraciones de seguridad:</strong></p>
+                            <ul style="margin: 0.75rem 0 0 1.25rem;">
+                                <li>Partes rotando a alta velocidad (peligro de accidentes)</li>
+                                <li>Necesita balanceo preciso (vibraciones)</li>
+                                <li>Requiere rodamientos de calidad</li>
+                                <li>Debe estar encerrado por seguridad</li>
+                            </ul>
+                            <p style="margin-top: 0.75rem;">Lo ideal es hacerlo con supervisión de un ingeniero mecánico.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>¿Cuánta potencia necesita el motor para mantener el sistema girando?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>Estimación: <strong>5-20 kW</strong> dependiendo de la calidad de los rodamientos y la resistencia del aire.</p>
+                            <p style="margin-top: 0.75rem;">Esto es MUCHO menos que los 204 kW que se pueden extraer internamente. El principio PMGI garantiza que el motor solo compensa pérdidas externas, no la dinámica interna.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-question">
+                        <span>¿Qué aplicaciones prácticas tendría?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>Posibles aplicaciones:</p>
+                            <ul style="margin: 0.75rem 0 0 1.25rem;">
+                                <li><strong>Almacenamiento de energía</strong> - como un volante de inercia avanzado</li>
+                                <li><strong>Generación distribuida</strong> - pequeñas plantas de energía</li>
+                                <li><strong>Sistemas híbridos</strong> - complementando energías renovables</li>
+                                <li><strong>Investigación</strong> - estudiar dinámicas de fluidos rotantes</li>
+                            </ul>
+                            <p style="margin-top: 0.75rem;">El próximo paso es construir un prototipo para validar experimentalmente los cálculos teóricos.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Sistema Centrífugo de Diferencial de Velocidad Angular</p>
+            <p>Ivan Korzyniewski - Diciembre 2024</p>
+            <p style="margin-top: 0.5rem; font-style: italic;">"No es magia. Es ingeniería aplicando principios físicos de forma no convencional."</p>
+        </footer>
+    </div>
+
+    <script>
+        // PASSWORD: familia2024
+        const correctPassword = 'familia2024';
+
+        function checkPassword() {
+            const input = document.getElementById('password-input');
+            const error = document.getElementById('login-error');
+
+            if (input.value === correctPassword) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                localStorage.setItem('auth', 'true');
+            } else {
+                error.style.display = 'block';
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        // Check if already authenticated
+        if (localStorage.getItem('auth') === 'true') {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+        }
+
+        // Tab navigation
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active from all nav tabs
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById('tab-' + tabName).classList.add('active');
+
+            // Mark nav tab as active
+            event.target.classList.add('active');
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // FAQ toggle
+        function toggleFaq(element) {
+            element.classList.toggle('open');
+        }
+
+        // Glossary toggle
+        function toggleGlossary(element) {
+            element.classList.toggle('expanded');
+        }
+
+        // Focus password input on load
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('password-input').focus();
+        });
+    </script>
+</body>
+</html>
